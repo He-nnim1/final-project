@@ -1,0 +1,75 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <title>{% block title %}HomeQuest | Find your next home{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+            rel="stylesheet">
+    <link href="{% static 'css/homequest.css' %}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+<header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+        <a class="brand" href="{% url 'home' %}" aria-label="HomeQuest home"><span
+                class="brand-mark">H</span><span>HomeQuest<span class="brand-dot">.</span></span></a>
+        <div class="nav-links">
+            <a class="nav-link" href="{% url 'home' %}">Explore homes</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_favorites' %}">My Favourites</a>
+            {% endif %}
+            {% if user.is_authenticated and perms.HomeQuest.add_house %}<a class="nav-link"
+                                                                           href="{% url 'add' %}">Add a
+                listing</a>{% endif %}
+        </div>
+        <div class="nav-account">
+            {% if user.is_authenticated %}
+                <span class="nav-greeting">Hi, {{ user.first_name|default:user.username }}</span>
+                <form action="{% url 'sign-out' %}" method="post">{% csrf_token %}
+                    <button class="button button-quiet"
+                            type="submit">Sign out
+                    </button>
+                </form>
+            {% else %}
+                <a class="button button-quiet" href="{% url 'login' %}">Sign in</a>
+                <a class="button button-dark" href="{% url 'signup' %}">Create account</a>
+            {% endif %}
+
+        </div>
+    </nav>
+</header>
+
+{% if messages %}
+    <div class="message-stack">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+    <div class="footer-inner"><a class="brand" href="{% url 'home' %}"><span
+            class="brand-mark">H</span><span>homequest<span class="brand-dot">.</span></span></a><span>Find a
+                home that fits your life.</span><span>&copy; {% now "Y" %} HomeQuest</span></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/homequest.js' %}" defer></script>
+</body>
+
+</html>

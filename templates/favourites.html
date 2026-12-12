@@ -1,0 +1,120 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Favourites | HomeQuest{% endblock %}
+
+{% block content %}
+
+<section class="listing-section page-shell">
+
+    <div class="section-heading">
+        <p class="eyebrow">YOUR SAVED HOMES</p>
+        <h2>My Favourites<span class="brand-dot">.</span></h2>
+        <p class="section-intro">
+            Houses you have saved for later.
+        </p>
+    </div>
+
+    {% if favorites %}
+        <div class="house-grid">
+
+            {% for favorite in favorites %}
+                {% with house=favorite.house %}
+
+                    <article class="house-card">
+
+                        <a class="house-image-link"
+                           href="{% url 'details' house.id %}">
+
+                            {% if house.picture %}
+                                <img class="house-image"
+                                     src="{{ house.picture.url }}"
+                                     alt="{{ house.name }}">
+                            {% else %}
+                                <img class="house-image"
+                                     src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
+                                     alt="{{ house.name }}">
+                            {% endif %}
+
+                            <span class="availability-pill">
+                                <span></span>
+                                {% if house.is_available %}
+                                    Available now
+                                {% else %}
+                                    Currently unavailable
+                                {% endif %}
+                            </span>
+
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'toggle_favorite' house.id %}">
+                            {% csrf_token %}
+
+                            <button class="favorite-button"
+                                    type="submit"
+                                    aria-label="Remove {{ house.name }} from favourites">
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+                        </form>
+
+                        <div class="house-card-body">
+
+                            <div class="house-title-row">
+                                <a href="{% url 'details' house.id %}"
+                                   class="house-name">
+                                    {{ house.name }}
+                                </a>
+
+                                <span class="house-type">
+                                    {{ house.type }}
+                                </span>
+                            </div>
+
+                            <p class="house-location">
+                                {{ house.location }}
+                            </p>
+
+                            <div class="house-card-bottom">
+                                <p class="house-price">
+                                    <strong>
+                                        KSh {{ house.price|floatformat:0 }}
+                                    </strong>
+                                    <span>/ month</span>
+                                </p>
+
+                                <a class="card-arrow"
+                                   href="{% url 'details' house.id %}"
+                                   aria-label="View {{ house.name }}">
+                                    &#8594;
+                                </a>
+                            </div>
+
+                        </div>
+                    </article>
+
+                {% endwith %}
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>No favourites yet</h3>
+            <p>
+                You haven't saved any houses. Explore available homes
+                and click the heart icon to save your favourites.
+            </p>
+
+            <a href="{% url 'home' %}" class="button button-dark">
+                Explore homes
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

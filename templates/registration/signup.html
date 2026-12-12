@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Create account | HomeQuest{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-visual">
+        <div class="auth-visual-copy">
+            <p>MAKE YOUR NEXT MOVE</p>
+            <h2>Find a space to settle into.</h2>
+        </div>
+    </div>
+    <div class="auth-main">
+        <div class="auth-card">
+            <p class="page-kicker">START YOUR SEARCH</p>
+            <h1>Create an account</h1>
+            <p class="auth-subtitle">Join HomeQuest and make your next move easier.</p>
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                      {{ field }}
+                    {% if field.help_text %}
+                      <span class="helptext">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                    {{ field.errors }}</p>
+                {% endfor %}
+                <button class="button button-dark" type="submit">Create account</button>
+            </form>
+            <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

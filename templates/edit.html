@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit a home | HomeQuest{% endblock %}
+{% block content %}
+<section class="page-shell">
+    <p class="page-kicker">HOMEQUEST LISTINGS</p>
+    <h1 class="page-title">Edit a home</h1>
+    <div class="form-panel">
+        <form action="{% url 'edit' form.instance.id %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                <div
+                    class="form-field {% if field.name == 'description' or field.name == 'amenities' or field.name == 'picture' %}form-field-wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            {{ form.non_field_errors }}
+            <div class="form-actions"><button class="button button-dark" type="submit">Save changes</button><a
+                    class="back-link" href="{% url 'details' form.instance.id %}">Cancel</a></div>
+        </form>
+    </div>
+</section>
+{% endblock %}

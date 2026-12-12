@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ house.name }} | HomeQuest{% endblock %}
+
+{% block content %}
+    <section class="page-shell">
+        <div class="detail-top">
+            <a href="{% url 'home' %}" class="back-link">&#8592; Back to homes</a>
+
+            <div class="house-navigation">
+                {% if previous_house %}
+                    <a href="{% url 'details' previous_house.id %}" class="nav-link"> &#8592; Previous </a>
+                {% endif %}
+
+                {% if next_house %}
+                    <a href="{% url 'details' next_house.id %}" class="nav-link"> Next &#8594; </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="detail-grid">
+            <div>
+                {% if house.picture %}<img class="detail-image" src="{{ house.picture.url }}" alt="{{ house.name }}"
+                                           data-fallback="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85">
+                {% else %}
+                    <img class="detail-image"
+                         src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85"
+                         alt="Bright contemporary rental home">
+                {% endif %}
+                <section class="detail-section" style="margin-top: 23px">
+                    <h2>About this home</h2>
+                    <p>{{ house.description }}</p>
+                </section>
+                <section class="detail-section">
+                    <h2>Amenities</h2>
+                    <p>{{ house.amenities }}</p>
+                </section>
+            </div>
+            <aside class="detail-copy">
+                <span class="house-type">{{ house.type }}</span>
+                <h1>{{ house.name }}</h1>
+                <p class="house-location">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    {{ house.location }}</p>
+                <p class="detail-price"><strong>KSh {{ house.price|floatformat:0 }}</strong> / month</p>
+                <section class="detail-section">
+                    <h2>Availability</h2>
+                    <p>{% if house.is_available %}Available now{% else %}Currently unavailable{% endif %}</p>
+                </section>
+                {% if house.is_available %}<a class="button button-dark"
+                                              href="mailto:?subject=Enquiry%20about%20{{ house.name|urlencode }}&body=I%20am%20interested%20in%20the%20home%20at%20{{ house.location|urlencode }}.">Enquire
+                    about this home</a>
+                {% endif %}
+                {% if perms.HomeQuest.change_house %}
+                    <p style="margin: 18px 0 0"><a class="text-link"
+                                                   href="{% url 'edit' house.id %}">Edit listing <span
+                            aria-hidden="true">&#8594;</span></a></p>
+                {% endif %}
+
+                {% if perms.HomeQuest.delete_house %}
+                    <a href="{% url 'delete' house.id %}" class="delete-button" title="Delete listing"
+                       aria-label="Delete {{ house.name }}"><i class="bi bi-trash3"></i></a>
+                {% endif %}
+
+            </aside>
+        </div>
+    </section>
+{% endblock %}

@@ -1,4 +1,4 @@
-pp{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Explore rental homes | HomeQuest{% endblock %}
@@ -107,17 +107,21 @@ pp{% extends 'base.html' %}
                                 {% endif %}
                             </span>
                         </a>
-                        <form method="POST" action="{% url 'toggle_favorite' house.id %}">
-                            {% csrf_token %}
-                            <button
-                                    class="favorite-button"
-                                    type="submit"
-                                    aria-label="Save {{ house.name }}"
-                                    aria-pressed="{% if house.id in favorite_house_ids %}true{% else %}false{% endif %}"
-                            >
-                                <i class="bi {% if house.id in favorite_house_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
-                            </button>
-                        </form>
+
+                        <!-- Favourite button -->
+                        {% if user.is_authenticated %}
+                            <form method="POST" action="{% url 'toggle_favorite' house.id %}">
+                                {% csrf_token %}
+                                <button class="favorite-button" type="submit" aria-label="Save {{ house.name }}" aria-pressed="{% if house.id in favorite_house_ids %}true{% else %}false{% endif %}">
+                                    <i class="bi {% if house.id in favorite_house_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <a class="favorite-button" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log in to save {{ house.name }}"><i class="bi bi-heart"></i></a>
+
+                        {% endif %}
+
                         <div class="house-card-body">
                             <div class="house-title-row"><a href="{% url 'details' house.id %}"
                                                             class="house-name">{{ house.name }}</a><span

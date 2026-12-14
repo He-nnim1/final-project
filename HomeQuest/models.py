@@ -28,6 +28,7 @@ class House(models.Model):
     amenities = models.TextField()
     is_available = models.BooleanField(default=True)
     date_added = models.DateTimeField(auto_now_add=True)
+    uploaded_by = models.ForeignKey( settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='uploaded_houses')
 
     class Meta:
         db_table = 'houses'
@@ -45,5 +46,40 @@ class Favorite(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.house.name}"
+
+
+class Enquiry(models.Model):
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name='enquiries')
+
+    tenant = models.ForeignKey( settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='enquiries')
+
+    recipient_email = models.EmailField()
+    message = models.TextField()
+
+    status = models.CharField( max_length=20, default='Pending')
+
+    date_sent = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.tenant} - {self.house.name}"
+
+
+class LandlordRequest(models.Model):
+
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Approved', 'Approved'),
+        ('Rejected', 'Rejected'),
+    ]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='landlord_request')
+    phone_number = models.CharField(max_length=20)
+    reason = models.TextField( help_text="Explain why you want to become a landlord." )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    date_requested = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.status}"
+
 
 

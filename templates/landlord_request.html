@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Become a Landlord | HomeQuest{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <h2>Become a Landlord</h2>
+            <p>Submit your application to become a landlord on HomeQuest. Your application will be reviewed by our administrator.</p>
+
+            {% if existing_request %}
+                <div class="alert alert-info">
+                    {% if existing_request.status == 'Pending' %}
+                        Your application is currently awaiting administrator approval.
+                    {% else %}
+                        Your landlord application has already been approved.
+                    {% endif %}
+                </div>
+            {% else %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3"> <label class="form-label">Phone Number</label>
+                        {{ form.phone_number }}
+                        {{ form.phone_number.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Why do you want to become a landlord?</label>
+                        {{ form.reason }}
+                        {{ form.reason.errors }}
+                    </div>
+
+                    <button type="submit" class="button button-dark">
+                        Submit Application
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

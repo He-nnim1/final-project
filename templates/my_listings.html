@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}My Listings | HomeQuest{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>My Listings</h2>
+            <p class="text-muted">Manage the houses you have uploaded.</p>
+        </div>
+        <a href="{% url 'add' %}" class="btn btn-dark">Add a House</a>
+    </div>
+
+    <p class="mb-4">{{ houses|length }} house{{ houses|length|pluralize }} listed</p>
+    {% if houses %}
+        <div class="row g-4">
+            {% for house in houses %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        {% if house.picture %}
+                            <img src="{{ house.picture.url }}" class="card-img-top" alt="{{ house.name }}" style="height: 220px; object-fit: cover;">
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ house.name }}</h5>
+                            <p class="text-muted mb-2">{{ house.location }}</p>
+                            <p class="fw-bold">KSh {{ house.price }}</p>
+                            <p>{{ house.type }}</p>
+                            {% if house.is_available %}
+                                <span class="badge bg-success">Available</span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Not available
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <h4>You haven't uploaded any houses yet.</h4>
+            <p class="text-muted">Start by adding your first house listing.</p>
+            <a href="{% url 'add' %}" class="btn btn-dark">Add a House</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

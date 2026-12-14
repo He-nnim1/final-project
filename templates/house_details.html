@@ -50,9 +50,11 @@
                     <h2>Availability</h2>
                     <p>{% if house.is_available %}Available now{% else %}Currently unavailable{% endif %}</p>
                 </section>
-                {% if house.is_available %}<a class="button button-dark"
-                                              href="mailto:?subject=Enquiry%20about%20{{ house.name|urlencode }}&body=I%20am%20interested%20in%20the%20home%20at%20{{ house.location|urlencode }}.">Enquire
-                    about this home</a>
+                {% if house.is_available %}
+                    <form method="POST" action="{% url 'enquire_about_house' house.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button button-dark"> Enquire about this home </button>
+                    </form>
                 {% endif %}
                 {% if perms.HomeQuest.change_house %}
                     <p style="margin: 18px 0 0"><a class="text-link"

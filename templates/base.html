@@ -21,25 +21,33 @@
 <body>
 <header class="site-header">
     <nav class="nav-shell" aria-label="Main navigation">
-        <a class="brand" href="{% url 'home' %}" aria-label="HomeQuest home"><span
-                class="brand-mark">H</span><span>HomeQuest<span class="brand-dot">.</span></span></a>
+        <a class="brand" href="{% url 'home' %}" aria-label="HomeQuest home"><span class="brand-mark">H</span><span>HomeQuest<span
+                class="brand-dot">.</span></span></a>
+
         <div class="nav-links">
             <a class="nav-link" href="{% url 'home' %}">Explore homes</a>
-        <a class="nav-link" href="{% url 'available_homes' %}">Available homes</a>
+            <a class="nav-link" href="{% url 'available_homes' %}">Available homes</a>
+
             {% if user.is_authenticated %}
-                <a href="{% url 'my_favorites' %}">My Favourites</a>
+                <a class="nav-link" href="{% url 'my_favorites' %}">My Favourites</a>
+
+                {% if perms.HomeQuest.add_house %}
+                    <a class="nav-link" href="{% url 'add' %}">Add a listing</a>
+                     <a class="nav-link" href="{% url 'my_listings' %}">My Listings</a>
+                {% else %}
+                    <a class="nav-link" href="{% url 'landlord_request' %}">
+                        Become a Landlord
+                    </a>
+                {% endif %}
             {% endif %}
-            {% if user.is_authenticated and perms.HomeQuest.add_house %}<a class="nav-link"
-                                                                           href="{% url 'add' %}">Add a
-                listing</a>{% endif %}
         </div>
+
         <div class="nav-account">
             {% if user.is_authenticated %}
                 <span class="nav-greeting">Hi, {{ user.first_name|default:user.username }}</span>
-                <form action="{% url 'sign-out' %}" method="post">{% csrf_token %}
-                    <button class="button button-quiet"
-                            type="submit">Sign out
-                    </button>
+                <form action="{% url 'sign-out' %}" method="post">
+                    {% csrf_token %}
+                    <button class="button button-quiet" type="submit">Sign out</button>
                 </form>
             {% else %}
                 <a class="button button-quiet" href="{% url 'login' %}">Sign in</a>

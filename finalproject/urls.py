@@ -30,6 +30,7 @@ urlpatterns = [
     path('details/<int:id>', views.details, name='details'),
     path('favorite/<int:house_id>/', views.toggle_favorite, name='toggle_favorite'),
     path('my-favorites/', views.my_favorites, name='my_favorites'),
+    path('available-homes/', views.available_homes, name='available_homes'),
     path('accounts/login', views.signin, name='login'),
     path('accounts/signup', views.signup, name='signup'),
     path('accounts/logout', views.signout, name='sign-out'),

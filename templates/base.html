@@ -25,6 +25,7 @@
                 class="brand-mark">H</span><span>HomeQuest<span class="brand-dot">.</span></span></a>
         <div class="nav-links">
             <a class="nav-link" href="{% url 'home' %}">Explore homes</a>
+        <a class="nav-link" href="{% url 'available_homes' %}">Available homes</a>
             {% if user.is_authenticated %}
                 <a href="{% url 'my_favorites' %}">My Favourites</a>
             {% endif %}

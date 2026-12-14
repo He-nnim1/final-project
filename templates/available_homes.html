@@ -1,0 +1,241 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Available Homes | HomeQuest{% endblock %}
+
+{% block content %}
+
+<section class="listing-section available-homes-page">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">
+                <span class="eyebrow-line"></span>
+                FIND YOUR NEXT HOME
+            </p>
+
+            <h2>Available Rental Homes<span class="brand-dot">.</span></h2>
+
+            <p class="section-intro">
+                Explore available houses and find a place that feels like yours.
+            </p>
+        </div>
+    </div>
+
+    <!-- Search filters -->
+    <section class="search-section" aria-label="Search rental homes">
+        <form class="search-form" action="{% url 'available_homes' %}" method="get">
+
+            <label class="search-field search-location">
+                <span class="field-label">LOCATION</span>
+
+                <span class="field-control">
+                    <input type="search"
+                           name="location"
+                           placeholder="City or neighbourhood"
+                           value="{{ location }}">
+                </span>
+            </label>
+
+            <label class="search-field">
+                <span class="field-label">HOME TYPE</span>
+
+                <span class="field-control">
+                    <select name="type">
+                        <option value="">Any home type</option>
+
+                        {% for value, label in house_types %}
+                            <option value="{{ value }}"
+                                {% if selected_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </span>
+            </label>
+
+            <label class="search-field">
+                <span class="field-label">MAX. MONTHLY RENT</span>
+
+                <span class="field-control price-control">
+                    <span>KSh</span>
+
+                    <input type="number"
+                           name="max_price"
+                           min="1"
+                           step="500"
+                           placeholder="Any budget"
+                           value="{{ max_price }}">
+                </span>
+            </label>
+
+            <button class="button button-dark search-button" type="submit">
+                <span>Search homes</span>
+            </button>
+
+        </form>
+    </section>
+
+    <!-- Listing heading and sorting -->
+    <div class="section-heading available-heading">
+
+        <div class="listing-tools">
+
+            <span class="result-count">
+                {{ houses|length }} home{{ houses|length|pluralize }} found
+            </span>
+
+            <label class="sort-control">
+                <span>Sort by</span>
+
+                <select name="sort" form="sort-form">
+                    <option value="recent"
+                        {% if sort == 'recent' %}selected{% endif %}>
+                        Most recent
+                    </option>
+
+                    <option value="price-low"
+                        {% if sort == 'price-low' %}selected{% endif %}>
+                        Price: low to high
+                    </option>
+
+                    <option value="price-high"
+                        {% if sort == 'price-high' %}selected{% endif %}>
+                        Price: high to low
+                    </option>
+                </select>
+            </label>
+
+        </div>
+
+    </div>
+
+    <form id="sort-form"
+          action="{% url 'available_homes' %}"
+          method="get"
+          class="visually-hidden">
+
+        <input type="hidden" name="location" value="{{ location }}">
+        <input type="hidden" name="type" value="{{ selected_type }}">
+        <input type="hidden" name="max_price" value="{{ max_price }}">
+
+    </form>
+
+    <!-- Available houses -->
+    {% if houses %}
+
+        <div class="house-grid">
+
+            {% for house in houses %}
+
+                <article class="house-card">
+
+                    <a class="house-image-link"
+                       href="{% url 'details' house.id %}"
+                       aria-label="View {{ house.name }}">
+
+                        {% if house.picture %}
+
+                            <img class="house-image"
+                                 src="{{ house.picture.url }}"
+                                 alt="{{ house.name }}">
+
+                        {% else %}
+
+                            <img class="house-image"
+                                 src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
+                                 alt="Bright contemporary rental home">
+
+                        {% endif %}
+
+                        <span class="availability-pill">
+                            <span></span> Available now
+                        </span>
+
+                    </a>
+
+                    <!-- Favourite button -->
+                    <form method="POST"
+                          action="{% url 'toggle_favorite' house.id %}">
+
+                        {% csrf_token %}
+
+                        <button class="favorite-button"
+                                type="submit"
+                                aria-label="Save {{ house.name }}"
+                                aria-pressed="{% if house.id in favorite_house_ids %}true{% else %}false{% endif %}">
+
+                            <i class="bi {% if house.id in favorite_house_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+
+                        </button>
+
+                    </form>
+
+                    <div class="house-card-body">
+
+                        <div class="house-title-row">
+
+                            <a href="{% url 'details' house.id %}"
+                               class="house-name">
+                                {{ house.name }}
+                            </a>
+
+                            <span class="house-type">
+                                {{ house.type }}
+                            </span>
+
+                        </div>
+
+                        <p class="house-location">
+                            {{ house.location }}
+                        </p>
+
+                        <div class="house-card-bottom">
+
+                            <p class="house-price">
+                                <strong>
+                                    KSh {{ house.price|floatformat:0 }}
+                                </strong>
+                                <span> / month</span>
+                            </p>
+
+                            <a class="card-arrow"
+                               href="{% url 'details' house.id %}"
+                               aria-label="View {{ house.name }}">
+                                &#8594;
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <h3>No homes match those filters yet</h3>
+
+            <p>
+                Try a different location, home type, or budget
+                to see more listings.
+            </p>
+
+            <a class="button button-dark"
+               href="{% url 'available_homes' %}">
+                View all homes
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

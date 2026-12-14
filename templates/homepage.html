@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+pp{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Explore rental homes | HomeQuest{% endblock %}
@@ -20,33 +20,33 @@
         </div>
     </section>
 
-    {#    <section class="search-section" aria-label="Search rental homes">#}
-    {#        <form class="search-form" action="{% url 'home' %}" method="get">#}
-    {#            <label class="search-field search-location"><span class="field-label">LOCATION</span><span#}
-    {#                    class="field-control"><svg viewBox="0 0 24 24" aria-hidden="true">#}
-    {#                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>#}
-    {#                    <circle cx="12" cy="10" r="2.5"/>#}
-    {#                </svg><input type="search" name="location" placeholder="City or neighborhood"#}
-    {#                             value="{{ location }}"></span></label>#}
-    {#            <label class="search-field"><span class="field-label">HOME TYPE</span><span class="field-control"><select#}
-    {#                    name="type">#}
-    {#                    <option value="">Any home type</option>#}
-    {#                {% for value, label in house_types %}#}
-    {#                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>#}
-    {#                {% endfor %}#}
-    {#                </select></span></label>#}
-    {#            <label class="search-field"><span class="field-label">MAX. MONTHLY RENT</span><span#}
-    {#                    class="field-control price-control"><span>KSh</span><input type="number" name="max_price" min="1"#}
-    {#                                                                               step="500" placeholder="Any budget"#}
-    {#                                                                               value="{{ max_price }}"></span></label>#}
-    {#            <button class="button button-dark search-button" type="submit">#}
-    {#                <svg viewBox="0 0 24 24" aria-hidden="true">#}
-    {#                    <circle cx="10.8" cy="10.8" r="6.8"/>#}
-    {#                    <path d="m16 16 4.5 4.5"/>#}
-    {#                </svg>#}
-    {#                <span>Search homes</span></button>#}
-    {#        </form>#}
-    {#    </section>#}
+    <section class="search-section" aria-label="Search rental homes">
+        <form class="search-form" action="{% url 'home' %}" method="get">
+            <label class="search-field search-location"><span class="field-label">LOCATION</span><span
+                    class="field-control"><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg><input type="search" name="location" placeholder="City or neighborhood"
+                                 value="{{ location }}"></span></label>
+            <label class="search-field"><span class="field-label">HOME TYPE</span><span class="field-control"><select
+                    name="type">
+                        <option value="">Any home type</option>
+                {% for value, label in house_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+                    </select></span></label>
+            <label class="search-field"><span class="field-label">MAX. MONTHLY RENT</span><span
+                    class="field-control price-control"><span>KSh</span><input type="number" name="max_price" min="1"
+                                                                               step="500" placeholder="Any budget"
+                                                                               value="{{ max_price }}"></span></label>
+            <button class="button button-dark search-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"/>
+                    <path d="m16 16 4.5 4.5"/>
+                </svg>
+                <span>Search homes</span></button>
+        </form>
+    </section>
 
     <section class="listing-section" id="available-homes">
         <div class="section-heading">
@@ -98,7 +98,14 @@
                             {% else %}<img class="house-image"
                                            src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
                                            alt="Bright contemporary rental home">{% endif %}
-                            <span class="availability-pill"><span></span> Available now</span>
+                            <span class="availability-pill">
+                                <span></span>
+                                {% if house.is_available %}
+                                    Available now
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </span>
                         </a>
                         <form method="POST" action="{% url 'toggle_favorite' house.id %}">
                             {% csrf_token %}

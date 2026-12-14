@@ -17,7 +17,7 @@ from HomeQuest.myforms import HouseForm, RegisterForm
 
 # Create your views here.
 def home(request):
-    houses = House.objects.filter(is_available=True)
+    houses = House.objects.all()
     location = request.GET.get("location", "").strip()
     house_type = request.GET.get("type", "").strip()
     max_price = request.GET.get("max_price", "").strip()
@@ -165,4 +165,51 @@ def my_favorites(request):
 
     return render(request, 'favourites.html', {
         'favorites': favorites
+    })
+
+def available_homes(request):
+    houses = House.objects.filter(is_available=True)
+
+    location = request.GET.get("location", "").strip()
+    house_type = request.GET.get("type", "").strip()
+    max_price = request.GET.get("max_price", "").strip()
+    sort = request.GET.get("sort", "recent")
+
+    if location:
+        houses = houses.filter(location__icontains=location)
+
+    if house_type in dict(House._meta.get_field("type").choices):
+        houses = houses.filter(type=house_type)
+
+    if max_price:
+        try:
+            price_limit = Decimal(max_price)
+            if price_limit > 0:
+                houses = houses.filter(price__lte=price_limit)
+        except InvalidOperation:
+            max_price = ""
+
+    if sort == "price-low":
+        houses = houses.order_by("price", "-date_added")
+    elif sort == "price-high":
+        houses = houses.order_by("-price", "-date_added")
+    else:
+        sort = "recent"
+        houses = houses.order_by("-date_added")
+
+    favorite_house_ids = []
+
+    if request.user.is_authenticated:
+        favorite_house_ids = Favorite.objects.filter(
+            user=request.user
+        ).values_list('house_id', flat=True)
+
+    return render(request, "available_homes.html", {
+        "houses": houses,
+        "location": location,
+        "selected_type": house_type,
+        "max_price": max_price,
+        "sort": sort,
+        "house_types": House._meta.get_field("type").choices,
+        "favorite_house_ids": favorite_house_ids,
     })

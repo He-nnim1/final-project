@@ -1,52 +1,148 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}My Listings | HomeQuest{% endblock %}
 
 {% block content %}
 
-<section class="container py-5">
+    <section class="listing-section my-listings-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>My Listings</h2>
-            <p class="text-muted">Manage the houses you have uploaded.</p>
+        <!-- Page heading -->
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    MANAGE YOUR PROPERTIES
+                </p>
+
+                <h2>My Listings<span class="brand-dot">.</span></h2>
+
+                <p class="section-intro">
+                    View and manage the houses you have uploaded on HomeQuest.
+                </p>
+            </div>
+
+            <a href="{% url 'add' %}" class="button button-dark">
+                Add a listing
+            </a>
         </div>
-        <a href="{% url 'add' %}" class="btn btn-dark">Add a House</a>
-    </div>
 
-    <p class="mb-4">{{ houses|length }} house{{ houses|length|pluralize }} listed</p>
-    {% if houses %}
-        <div class="row g-4">
-            {% for house in houses %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        {% if house.picture %}
-                            <img src="{{ house.picture.url }}" class="card-img-top" alt="{{ house.name }}" style="height: 220px; object-fit: cover;">
-                        {% endif %}
+        <!-- Listing heading -->
+        <div class="section-heading available-heading">
 
-                        <div class="card-body">
-                            <h5 class="card-title">{{ house.name }}</h5>
-                            <p class="text-muted mb-2">{{ house.location }}</p>
-                            <p class="fw-bold">KSh {{ house.price }}</p>
-                            <p>{{ house.type }}</p>
-                            {% if house.is_available %}
-                                <span class="badge bg-success">Available</span>
+            <div class="listing-tools">
+            <span class="result-count">
+                {{ houses|length }} home{{ houses|length|pluralize }} listed
+            </span>
+            </div>
+
+        </div>
+
+        <!-- Landlord's houses -->
+        {% if houses %}
+
+            <div class="house-grid">
+
+                {% for house in houses %}
+
+                    <article class="house-card">
+
+                        <a class="house-image-link"
+                           href="{% url 'details' house.id %}"
+                           aria-label="View {{ house.name }}">
+
+                            {% if house.picture %}
+
+                                <img class="house-image"
+                                     src="{{ house.picture.url }}"
+                                     alt="{{ house.name }}">
+
                             {% else %}
-                                <span class="badge bg-danger">
+
+                                <img class="house-image"
+                                     src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
+                                     alt="Rental home">
+
+                            {% endif %}
+
+                            {% if house.is_available %}
+                                <span class="availability-pill">
+                                    <span></span>
+                                    Available now
+                                </span>
+                            {% else %}
+                                <span class="availability-pill unavailable">
+                                    <span></span>
                                     Not available
                                 </span>
                             {% endif %}
+
+
+                        </a>
+
+                        <div class="house-card-body">
+
+                            <div class="house-title-row">
+
+                                <a href="{% url 'details' house.id %}"
+                                   class="house-name">
+                                    {{ house.name }}
+                                </a>
+
+                                <span class="house-type">
+                                {{ house.type }}
+                            </span>
+
+                            </div>
+
+                            <p class="house-location">
+                                {{ house.location }}
+                            </p>
+
+                            <div class="house-card-bottom">
+
+                                <p class="house-price">
+                                    <strong>
+                                        KSh {{ house.price|floatformat:0 }}
+                                    </strong>
+                                    <span> / month</span>
+                                </p>
+
+                                <a class="card-arrow"
+                                   href="{% url 'details' house.id %}"
+                                   aria-label="View {{ house.name }}">
+                                    &#8594;
+                                </a>
+
+                            </div>
+
                         </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="text-center py-5">
-            <h4>You haven't uploaded any houses yet.</h4>
-            <p class="text-muted">Start by adding your first house listing.</p>
-            <a href="{% url 'add' %}" class="btn btn-dark">Add a House</a>
-        </div>
-    {% endif %}
-</section>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>You haven't uploaded any houses yet</h3>
+
+                <p>
+                    Start by adding your first rental property to HomeQuest.
+                </p>
+
+                <a class="button button-dark"
+                   href="{% url 'add' %}">
+                    Add a listing
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
 {% endblock %}

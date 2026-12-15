@@ -18,10 +18,19 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(Enquiry)
 class EnquiryAdmin(admin.ModelAdmin):
-    list_display = ('house', 'tenant', 'recipient_email', 'status', 'date_sent')
-    search_fields = ('house__name', 'tenant__username', 'recipient_email')
+
+    list_display = ('house_name', 'tenant','recipient_email', 'status', 'date_sent'
+    )
+
+    search_fields = ('house__name','tenant__username', 'recipient_email'
+    )
+
     list_filter = ('status', 'date_sent')
     ordering = ('-date_sent',)
+
+    @admin.display(description='House Name')
+    def house_name(self, obj):
+        return obj.house.name
 
 class CustomUserAdmin(UserAdmin):
     list_display = ('username', 'email', 'first_name', 'last_name', 'user_role', 'is_staff')

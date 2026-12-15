@@ -517,6 +517,15 @@ h2 {
     background: var(--green);
 }
 
+span.availability-pill.unavailable {
+    background: rgba(255, 235, 235, 0.95);
+    color: #b42318;
+}
+
+span.availability-pill.unavailable span {
+    background: #dc2626;
+}
+
 .favorite-button {
     position: absolute;
     top: 12px;
